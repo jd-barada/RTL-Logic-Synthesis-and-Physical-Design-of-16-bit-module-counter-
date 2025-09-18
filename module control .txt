@@ -1,0 +1,166 @@
+  module control (
+			o_0,
+			o_1,
+			i_data);
+					
+	parameter	DATABUS_WIDTH = 8;
+	
+	output						o_0;
+	output						o_1;
+	input		[DATABUS_WIDTH-1:0]		i_data;
+	
+	assign o_0 =	((~i_data[7] && ~i_data[6] && ~i_data[5] && ~i_data[4] && ~i_data[3] && ~i_data[2] && ~i_data[1] && i_data[0]) ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && ~i_data[4] && ~i_data[3] && ~i_data[2] && i_data[1] && ~i_data[0]) ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && ~i_data[4] && ~i_data[3] && ~i_data[2] && i_data[1] && i_data[0])  ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && ~i_data[4] && ~i_data[3] && i_data[2] && ~i_data[1] && ~i_data[0]) ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && ~i_data[4] && ~i_data[3] && i_data[2] && ~i_data[1] && i_data[0])  ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && ~i_data[4] && ~i_data[3] && i_data[2] && i_data[1] && ~i_data[0])  ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && ~i_data[4] && ~i_data[3] && i_data[2] && i_data[1] && i_data[0])   ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && ~i_data[4] && i_data[3] && ~i_data[2] && ~i_data[1] && ~i_data[0]) ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && ~i_data[4] && i_data[3] && ~i_data[2] && ~i_data[1] && i_data[0])  ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && ~i_data[4] && i_data[3] && ~i_data[2] && i_data[1] && ~i_data[0])  );
+
+	assign	o_1 =	((~i_data[7] && ~i_data[6] && ~i_data[5] && i_data[4] && ~i_data[3] && ~i_data[2] && ~i_data[1] && i_data[0]) ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && i_data[4] && ~i_data[3] && ~i_data[2] && i_data[1] && ~i_data[0]) ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && i_data[4] && ~i_data[3] && ~i_data[2] && i_data[1] && i_data[0])  ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && i_data[4] && ~i_data[3] && i_data[2] && ~i_data[1] && ~i_data[0]) ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && i_data[4] && ~i_data[3] && i_data[2] && ~i_data[1] && i_data[0])  ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && i_data[4] && ~i_data[3] && i_data[2] && i_data[1] && ~i_data[0])  ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && i_data[4] && ~i_data[3] && i_data[2] && i_data[1] && i_data[0])   ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && i_data[4] && i_data[3] && ~i_data[2] && ~i_data[1] && ~i_data[0]) ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && i_data[4] && i_data[3] && ~i_data[2] && ~i_data[1] && i_data[0])  ||
+			 (~i_data[7] && ~i_data[6] && ~i_data[5] && i_data[4] && i_data[3] && ~i_data[2] && i_data[1] && ~i_data[0])  );
+
+endmodule
+[22-08-2025 20:25] Biswajit Jajpur: module program_counter_16_bit (
+				o_count,
+				i_clk,
+				i_rst,
+				i_en,
+				i_data,
+				i_load,
+				i_sel_1,
+				i_sel_2);
+								
+	parameter	DATABUS_WIDTH = 16;
+	
+	output	reg	[DATABUS_WIDTH-1:0]		o_count;
+	input		[DATABUS_WIDTH-1:0]		i_data;
+	input						i_clk;
+	input						i_rst;
+	input						i_en;
+	input						i_load;
+	
+	input						i_sel_1;
+	input						i_sel_2;
+	
+	always@ (posedge i_clk) begin
+		if (i_rst)
+			if (i_en)
+            			if (i_load) begin
+      					if (i_sel_1 == 1 & i_sel_2 == 0)
+						o_count <= o_count + 1;
+	      				else if (i_sel_1 == 0 & i_sel_2 == 1)
+						o_count <= o_count + 2; end
+				else
+					o_count <= i_data;
+			else
+				o_count <= o_count;
+		else
+			o_count <= 16'h0000;
+	end
+endmodule
+[22-08-2025 20:25] Biswajit Jajpur: module program_counter_16_bit_using_opcode (
+						o_count,
+						i_clk,
+						i_rst,
+						i_en,
+						i_load,
+						i_opcode,
+						i_data);
+											
+	parameter	DATABUS_WIDTH	= 16;
+	
+	output		[DATABUS_WIDTH-1:0]			o_count;
+	input							i_clk;
+	input							i_rst;
+	input							i_en;
+	input							i_load;
+	input		[DATABUS_WIDTH/2-1:0]			i_opcode;
+	input		[DATABUS_WIDTH-1:0]			i_data;
+	
+	wire							w_0;
+	wire							w_1;
+	
+	
+	control		c1	(.o_0(w_0),	.o_1(w_1),	.i_data(i_opcode));
+
+	program_counter_16_bit c0	(.o_count(o_count),	.i_clk(i_clk),	.i_rst(i_rst),	.i_en(i_en),	.i_load(i_load),	.i_data(i_data),	.i_sel_1(w_0),	.i_sel_2(w_1));			
+endmodule
+[22-08-2025 20:25] Biswajit Jajpur: module top ();
+	
+	parameter	CLOCKPERIOD =	10;
+	
+	reg	[15:0]	i_data;
+	reg		i_clk;
+	reg		i_rst;
+	reg		i_en;
+	reg		i_load;
+	reg	[7:0]	i_opcode;
+	wire	[15:0]	o_count;
+	
+	program_counter_16_bit_using_opcode dut (
+							.o_count(o_count),
+							.i_clk(i_clk),
+							.i_rst(i_rst),
+							.i_en(i_en),
+							.i_load(i_load),
+							.i_opcode(i_opcode),
+							.i_data(i_data));
+	
+	initial begin
+    $dumpfile("dump.vcd");
+    $dumpvars(0, top);
+    $monitor($time, "\t %d, \t %d, \t %d, \t %d, \t %d, \t %d", o_count, i_clk, i_rst, i_en, i_data, i_opcode);
+	end
+	
+	initial begin
+		i_clk	= 1'b0;
+		i_rst	= 1'b0;
+		i_en	= 1'b0;
+		i_load	= 1'b0;
+		i_opcode = 8'h00;
+		i_data	= 16'h5555;
+	end
+	always begin
+		#(CLOCKPERIOD/2) i_clk	= ~i_clk;
+	end
+	initial begin
+		#(CLOCKPERIOD-4)	i_rst	= 1'b1;
+		#(CLOCKPERIOD-4)	i_en 	= 1'b1;
+		#(CLOCKPERIOD-4)	i_load	= 1'b1;
+	end
+	initial begin
+		#(CLOCKPERIOD*2+2)	i_opcode = 8'h01;
+		#(CLOCKPERIOD)		i_opcode = 8'h11;
+		#(CLOCKPERIOD)		i_opcode = 8'h02;
+		#(CLOCKPERIOD)		i_opcode = 8'h12;
+		#(CLOCKPERIOD)		i_opcode = 8'h03;
+		#(CLOCKPERIOD)		i_opcode = 8'h13;
+		#(CLOCKPERIOD)		i_opcode = 8'h04;
+		#(CLOCKPERIOD)		i_opcode = 8'h14;
+		#(CLOCKPERIOD)		i_opcode = 8'h05;
+		#(CLOCKPERIOD)		i_opcode = 8'h15;
+		#(CLOCKPERIOD)		i_opcode = 8'h06;
+		#(CLOCKPERIOD)		i_opcode = 8'h16;
+		#(CLOCKPERIOD)		i_opcode = 8'h07;
+		#(CLOCKPERIOD)		i_opcode = 8'h17;
+		#(CLOCKPERIOD)		i_opcode = 8'h08;
+		#(CLOCKPERIOD)		i_opcode = 8'h18;
+		#(CLOCKPERIOD)		i_opcode = 8'h09;
+		#(CLOCKPERIOD)		i_opcode = 8'h19;
+		#(CLOCKPERIOD)		i_opcode = 8'h0a;
+		#(CLOCKPERIOD)		i_opcode = 8'h1a;
+	end
+	initial #(CLOCKPERIOD*23) $finish();
+endmodule

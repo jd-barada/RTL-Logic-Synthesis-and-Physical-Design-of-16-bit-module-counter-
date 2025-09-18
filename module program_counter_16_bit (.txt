@@ -1,0 +1,38 @@
+module program_counter_16_bit (
+				o_count,
+				i_clk,
+				i_rst,
+				i_en,
+				i_data,
+				i_load,
+				i_sel_1,
+				i_sel_2);
+								
+	parameter	DATABUS_WIDTH = 16;
+	
+	output	reg	[DATABUS_WIDTH-1:0]		o_count;
+	input		[DATABUS_WIDTH-1:0]		i_data;
+	input						i_clk;
+	input						i_rst;
+	input						i_en;
+	input						i_load;
+	
+	input						i_sel_1;
+	input						i_sel_2;
+	
+	always@ (posedge i_clk) begin
+		if (i_rst)
+			if (i_en)
+            			if (i_load) begin
+      					if (i_sel_1 == 1 & i_sel_2 == 0)
+						o_count <= o_count + 1;
+	      				else if (i_sel_1 == 0 & i_sel_2 == 1)
+						o_count <= o_count + 2; end
+				else
+					o_count <= i_data;
+			else
+				o_count <= o_count;
+		else
+			o_count <= 16'h0000;
+	end
+endmodule

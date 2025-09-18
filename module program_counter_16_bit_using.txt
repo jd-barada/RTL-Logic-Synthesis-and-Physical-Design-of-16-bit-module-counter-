@@ -1,0 +1,27 @@
+module program_counter_16_bit_using_opcode (
+						o_count,
+						i_clk,
+						i_rst,
+						i_en,
+						i_load,
+						i_opcode,
+						i_data);
+											
+	parameter	DATABUS_WIDTH	= 16;
+	
+	output		[DATABUS_WIDTH-1:0]			o_count;
+	input							i_clk;
+	input							i_rst;
+	input							i_en;
+	input							i_load;
+	input		[DATABUS_WIDTH/2-1:0]			i_opcode;
+	input		[DATABUS_WIDTH-1:0]			i_data;
+	
+	wire							w_0;
+	wire							w_1;
+	
+	
+	control		c1	(.o_0(w_0),	.o_1(w_1),	.i_data(i_opcode));
+
+	program_counter_16_bit c0	(.o_count(o_count),	.i_clk(i_clk),	.i_rst(i_rst),	.i_en(i_en),	.i_load(i_load),	.i_data(i_data),	.i_sel_1(w_0),	.i_sel_2(w_1));			
+endmodule
